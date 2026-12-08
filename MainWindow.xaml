@@ -1,0 +1,226 @@
+
+<Window x:Class="BLOOM.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="1200"
+        Height="760"
+        MinWidth="1000"
+        MinHeight="650"
+        WindowStyle="None"
+        WindowStartupLocation="CenterScreen"
+        Background="#000000"
+        AllowsTransparency="False"
+        Foreground="White"
+        ResizeMode="CanResize">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="PanelBrush" Color="#050505"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#1B1B1B"/>
+        <SolidColorBrush x:Key="RedBrush" Color="#E32636"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#777777"/>
+
+        <!-- STANDARD WINDOW BUTTON -->
+        <Style x:Key="WindowButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#AAAAAA"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#202020"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- CLOSE BUTTON -->
+        <Style x:Key="CloseButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource WindowButtonStyle}">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#E32636"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="#000000">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- CUSTOM TITLE BAR -->
+        <Grid Grid.Row="0"
+              Background="#050505"
+              MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <!-- WINDOW CONTROLS -->
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal">
+
+                <Button Content="—"
+                        Style="{StaticResource WindowButtonStyle}"
+                        Click="Minimize_Click"/>
+
+                <Button Content="□"
+                        Style="{StaticResource WindowButtonStyle}"
+                        Click="Maximize_Click"/>
+
+                <Button Content="×"
+                        Style="{StaticResource CloseButtonStyle}"
+                        FontSize="21"
+                        Click="Close_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- MAIN CONTENT -->
+        <Grid Grid.Row="1" Margin="25">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- MAIN -->
+            <Grid Grid.Row="1">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.5*"/>
+                    <ColumnDefinition Width="1.1*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- TREE AREA -->
+                <Border Grid.Column="0"
+                        Background="#000000"
+                        BorderBrush="#1B1B1B"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Margin="0,0,12,0">
+
+                    <Grid>
+                        <Canvas x:Name="TreeCanvas"
+                                Width="360"
+                                Height="320"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+                <!-- SOURCE CODE EDITOR -->
+                <Border Grid.Column="1"
+                        Background="#050505"
+                        BorderBrush="#1B1B1B"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        ClipToBounds="True">
+
+                    <Grid>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- EDITOR HEADER -->
+                        <Grid Grid.Row="0"
+                              Height="65"
+                              Background="#080808">
+
+                            <Image Source="/dr-logo.png"
+                                   Width="65"
+                                   Height="55"
+                                   Stretch="Uniform"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <!-- FILE TAB -->
+                        <Border Grid.Row="1"
+                                Background="#050505"
+                                BorderBrush="#202020"
+                                BorderThickness="0,1,0,1"
+                                Padding="16,10">
+
+                            <StackPanel Orientation="Horizontal">
+
+                                <TextBlock Text="C#"
+                                           FontSize="11"
+                                           FontWeight="Bold"
+                                           Foreground="#E32636"
+                                           Margin="0,0,10,0"/>
+
+                                <TextBlock Text="TreeGenerator.cs"
+                                           FontSize="10"
+                                           Foreground="#AAAAAA"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- CODE -->
+                        <Border Grid.Row="2"
+                                Background="#030303"
+                                Padding="15,18">
+
+                            <TextBlock x:Name="CodePreview"
+                                       FontFamily="Consolas"
+                                       FontSize="12"
+                                       LineHeight="25"
+                                       Foreground="#E32636"
+                                       TextWrapping="NoWrap"
+                                       VerticalAlignment="Top"
+                                       Text="01   public void GenerateTree(Point start,&#10;02       double angle, double length, int depth)&#10;03   {&#10;04       if (depth &lt;= 0) return;&#10;05   &#10;06       Point end = new(&#10;07           start.X + Math.Cos(angle) * length,&#10;08           start.Y + Math.Sin(angle) * length&#10;09       );&#10;10   &#10;11       DrawBranch(start, end, depth);&#10;12   &#10;13       double spread = RandomAngle();&#10;14       double nextLength = length * 0.72;&#10;15   &#10;16       GenerateTree(end, angle - spread,&#10;17           nextLength, depth - 1);&#10;18   &#10;19       GenerateTree(end, angle + spread,&#10;20           nextLength, depth - 1);&#10;21   }"/>
+                        </Border>
+
+                        <!-- STATUS BAR -->
+                        <Grid Grid.Row="3"
+                              Background="#080808"
+                              Height="29">
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="●  BLOOM ENGINE"
+                                       FontSize="9"
+                                       Foreground="#E32636"
+                                       Margin="12,0"
+                                       VerticalAlignment="Center"/>
+
+                            <TextBlock Grid.Column="1"
+                                       Text="C#  |  UTF-8"
+                                       FontSize="9"
+                                       Foreground="#777777"
+                                       Margin="0,0,12,0"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
